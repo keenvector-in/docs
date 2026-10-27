@@ -502,13 +502,13 @@ components:
       description: Send exactly one of `body` and `template`.
       required: [channel, to]
       properties:
-        channel: { type: string, enum: [whatsapp, email] }
+        channel: { type: string, enum: [whatsapp, email, instagram] }
         to:
           type: string
-          description: WhatsApp — international format, digits only (`919876543210`). Email — an address.
+          description: WhatsApp — international format, digits only (`919876543210`). Email — an address. Instagram — the customer's Instagram-scoped ID (the sender ID on their DM).
         subject:
           type: string
-          description: Required for `email`; rejected for `whatsapp`.
+          description: Required for `email`; rejected for `whatsapp` and `instagram`.
         body:
           type: string
           description: Free text. Required unless `template` is sent.
@@ -558,7 +558,7 @@ components:
         ID: { type: string, format: uuid }
         TenantID: { type: string, format: uuid }
         IdempotencyKey: { type: string }
-        Channel: { type: string, enum: [whatsapp, email] }
+        Channel: { type: string, enum: [whatsapp, email, instagram] }
         To: { type: string }
         Subject: { type: string }
         Body: { type: string }

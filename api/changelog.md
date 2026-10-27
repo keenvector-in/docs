@@ -2,6 +2,12 @@
 
 Dates are when each change landed in this documentation, not the backend commit date.
 
+## 2026-10-27
+
+- **Messages:** `POST /v1/messages` sends Instagram DMs with `"channel": "instagram"`, `to` the
+  customer's Instagram-scoped ID and `body`. Outside Instagram's 24-hour window the message
+  fails with `outside_messaging_window`. See [Instagram](/api/channels/instagram#send).
+
 ## 2026-10-23
 
 - **Messages:** templates approved with named variables (`{{business_name}}`) take

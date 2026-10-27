@@ -104,22 +104,36 @@ filed as a contact.
 
 ## Send
 
-::: warning Not available: `POST /v1/messages`
-`/v1/messages` doesn't accept `"channel": "instagram"`. It returns
-`400 invalid_request` ("unsupported channel").
-:::
+Send a DM with `POST /v1/messages` and `"channel": "instagram"`. `to` is the customer's
+Instagram-scoped ID (IGSID), the sender ID on their DM. Instagram has no templates, so send
+`body` only:
+
+```bash
+curl -X POST "$KV_BASE_URL/v1/messages" \
+  -H "Authorization: Bearer kv_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "channel": "instagram", "to": "<IGSID>", "body": "Thanks for your message!" }'
+```
+
+The message comes back `QUEUED` and turns `SENT` or `FAILED`, as on other channels. A
+`template` returns `400 invalid_request`.
+
+Instagram lets a business message someone only after that person messages first, and only
+within 24 hours of their last message. A send outside that window ends `FAILED` with an
+error starting `outside_messaging_window`.
 
 <!-- hidden until the business is registered:
-Instagram messages go out only from [workflows](/api/workflows):
+Workflows can send too:
 
 - **Reply** answers a DM on Instagram, to the person who sent it.
-- **Send Instagram** appears in the builder but can't run yet. A workflow that contains it
-  can't be published.
-
-Instagram lets
+- **Send Instagram** sends to `{{contact.instagram}}`, the linked Instagram account of the
+  contact, so a workflow started on WhatsApp can reach the same person on Instagram.
 -->
-Instagram lets a business message someone only after that person messages first, and only
-within 24 hours of their last message. A reply outside that window fails.
+
+### From the console
+
+The console's **Inbox** lists WhatsApp and Instagram conversations. Open one to read it and
+reply. The reply box closes when the 24-hour window has passed.
 
 ## Troubleshooting
 
