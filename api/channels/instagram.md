@@ -135,6 +135,10 @@ Workflows can send too:
 The console's **Inbox** lists WhatsApp and Instagram conversations. Open one to read it and
 reply. The reply box closes when the 24-hour window has passed.
 
+### Try it
+
+<TryIt channel="instagram" />
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |

@@ -127,6 +127,10 @@ QUEUED ──▶ SENT      provider accepted the message
 
 See [Errors](/api/errors).
 
+### Try it
+
+<TryIt />
+
 ## `GET /v1/messages`
 
 Lists your tenant's messages, newest first.
