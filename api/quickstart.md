@@ -107,6 +107,8 @@ message can still show `SENT`, but Meta does not deliver it. To reach someone fo
 first time, send an approved template: see [WhatsApp → templates](/api/channels/whatsapp#with-the-api-templates).
 :::
 
+<TryIt />
+
 ## 4. Check the status
 
 Either subscribe to `message.sent` / `message.failed` on your webhook endpoint

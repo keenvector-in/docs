@@ -195,6 +195,10 @@ The `hello_world` template that Meta provisions for you works only from Meta's t
 From your real business number it fails with error `#131058`. Create your own template.
 :::
 
+### Try it
+
+<TryIt channel="whatsapp" />
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |

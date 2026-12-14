@@ -76,6 +76,10 @@ curl -X POST "$KV_BASE_URL/v1/messages" \
 - **Choosing the From address or name.**
 :::
 
+### Try it
+
+<TryIt channel="email" subject="Hello from KeenVector" />
+
 ## Unsubscribe and suppression
 
 Every email carries one-click unsubscribe headers (`List-Unsubscribe` and

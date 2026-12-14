@@ -2,6 +2,12 @@
 
 Dates are when each change landed in this documentation, not the backend commit date.
 
+## 2026-12-14
+
+- **Try it:** the Quickstart, Messages, WhatsApp, Instagram and Email pages have a **Try it**
+  panel. Sign in with your console account and send a real message as your workspace from the
+  page; it shows your API key prefixes and the API's response.
+
 ## 2026-10-27
 
 - **Messages:** `POST /v1/messages` sends Instagram DMs with `"channel": "instagram"`, `to` the
