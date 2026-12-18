@@ -87,10 +87,13 @@ Each delivery is a `POST` with the event's JSON as the body and these headers:
 | `Content-Type` | `application/json` |
 | `X-KeenVector-Event` | The event name, for example `webhook.test` |
 | `X-KeenVector-Delivery` | The delivery's id (a UUID). The same on every retry of one delivery. |
-| `X-KeenVector-Signature` | `sha256=` + hex HMAC-SHA256 of the raw body, keyed with your signing secret |
+| `X-KeenVector-Timestamp` | When this attempt was sent, in Unix seconds |
+| `X-KeenVector-Signature` | `sha256=` + hex HMAC-SHA256 of `<timestamp>.<raw body>`, keyed with your signing secret |
 
-Compute the HMAC over the **raw request body**, before any JSON parsing (re-serialising
-changes the bytes), and compare in constant time.
+Compute the HMAC over the timestamp header, a `.`, then the **raw request body**, before any
+JSON parsing (re-serialising changes the bytes), and compare in constant time. Refuse a
+timestamp more than 5 minutes from your clock: that stops a captured request being replayed.
+Each retry is signed again with its own timestamp.
 
 ::: code-group
 
@@ -98,9 +101,12 @@ changes the bytes), and compare in constant time.
 import crypto from 'node:crypto'
 
 // rawBody: Buffer, e.g. from express.raw({ type: 'application/json' })
-function isFromKeenVector(rawBody, header, secret) {
-  if (typeof header !== 'string') return false
-  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody).digest('hex')
+// timestamp: X-KeenVector-Timestamp, header: X-KeenVector-Signature
+function isFromKeenVector(rawBody, timestamp, header, secret) {
+  if (typeof header !== 'string' || typeof timestamp !== 'string') return false
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false
+  const expected = 'sha256=' + crypto.createHmac('sha256', secret)
+    .update(timestamp + '.').update(rawBody).digest('hex')
   const a = Buffer.from(header)
   const b = Buffer.from(expected)
   return a.length === b.length && crypto.timingSafeEqual(a, b)
@@ -110,12 +116,16 @@ function isFromKeenVector(rawBody, header, secret) {
 ```python [Python]
 import hashlib
 import hmac
+import time
 
 # raw_body: bytes, e.g. request.get_data() in Flask
-def is_from_keenvector(raw_body: bytes, header: str | None, secret: str) -> bool:
-    if not header:
+def is_from_keenvector(raw_body: bytes, timestamp: str | None, header: str | None, secret: str) -> bool:
+    if not header or not timestamp or not timestamp.isdigit():
         return False
-    expected = "sha256=" + hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    signed = timestamp.encode() + b"." + raw_body
+    expected = "sha256=" + hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
     return hmac.compare_digest(header, expected)
 ```
 
@@ -124,11 +134,18 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"strconv"
+	"time"
 )
 
 // rawBody: the bytes from io.ReadAll(r.Body)
-func isFromKeenVector(rawBody []byte, header, secret string) bool {
+func isFromKeenVector(rawBody []byte, timestamp, header, secret string) bool {
+	ts, err := strconv.ParseInt(timestamp, 10, 64)
+	if err != nil || time.Since(time.Unix(ts, 0)).Abs() > 5*time.Minute {
+		return false
+	}
 	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(timestamp + "."))
 	mac.Write(rawBody)
 	expected := "sha256=" + hex.EncodeToString(mac.Sum(nil))
 	return hmac.Equal([]byte(header), []byte(expected))
