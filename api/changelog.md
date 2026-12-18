@@ -2,6 +2,13 @@
 
 Dates are when each change landed in this documentation, not the backend commit date.
 
+## 2026-12-18
+
+- **Events (breaking):** every delivery carries `X-KeenVector-Timestamp`, and
+  `X-KeenVector-Signature` now signs `<timestamp>.<raw body>` instead of the body alone.
+  Update your check and refuse timestamps more than 5 minutes old. See
+  [Verify each request](/api/events#_4-verify-each-request).
+
 ## 2026-12-14
 
 - **Try it:** the Quickstart, Messages, WhatsApp, Instagram and Email pages have a **Try it**
